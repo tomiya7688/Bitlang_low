@@ -956,8 +956,8 @@ A backend must preserve this boundary when sharing exit blocks or using host
 shutdown hooks. The [trap helper](runtime-helper-abi.md) may report the failure.
 
 An explicit non-trapping failure result leaves control with the caller.
-Cleanup follows the path the caller takes under the [ownership and release
-rules](semantic-lowering.md). Only the condition covered by that result is
+Cleanup follows the path the caller takes under the
+[ownership and release rules](semantic-lowering.md). Only the condition covered by that result is
 recoverable.
 
 For conformance, record observable cleanup calls in order. Assume a live
