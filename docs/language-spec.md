@@ -946,6 +946,30 @@ The exact textual spelling of each checked operation may be defined with that op
 
 A C backend may implement the trap through a runtime helper, target trap instruction/intrinsic, or equivalent immediate-failure mechanism, provided the observable Bitlang behavior is preserved.
 
+### Cleanup on failure
+
+A trap ends the current Low execution without unwinding Low frames. No pending
+`Auto_release`, destructor or retained-state finalizer runs in response to the
+trap. This also applies to callers. If cleanup itself traps, execution stops
+at that point. Completed effects stand and the remaining cleanup is skipped.
+A backend must preserve this boundary when sharing exit blocks or using host
+shutdown hooks. The [trap helper](runtime-helper-abi.md) may report the failure.
+
+An explicit non-trapping failure result leaves control with the caller.
+Cleanup follows the path the caller takes under the [ownership and release
+rules](semantic-lowering.md). Only the condition covered by that result is
+recoverable.
+
+For conformance, record observable cleanup calls in order. Assume a live
+owned resource with `Auto_release` and no ownership transfer.
+
+- If a callee fails a runtime bounds check, expect a bounds trap before the
+  access and no release of the caller's resource.
+- If a valid non-trapping allocation reports out-of-memory and the caller
+  returns early, expect one release at that normal exit.
+- If finalizers are due in order B then A and B traps, expect entry into B
+  once, the trap, and no entry into A.
+
 ## 28. C undefined-behavior policy
 
 Bitlang Low does not inherit C undefined behavior as ordinary language behavior.
